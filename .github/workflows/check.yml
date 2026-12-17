@@ -1,0 +1,23 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          for f in scripts/*.sh; do bash -n "$f"; done
+          shellcheck scripts/*.sh
+          python3 -m unittest discover -s tests -v
+          for target in t2 intel; do
+            for desktop in kde gnome xfce minimal; do
+              ./scripts/build.sh --plan "$target" "$desktop" lts
+            done
+          done
+          ./scripts/build.sh --plan t2 kde mainline
+          if ./scripts/build.sh --plan arm64 kde; then exit 1; fi
+

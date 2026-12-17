@@ -1,0 +1,15 @@
+/out/
+/work/
+*.iso
+*.iso.*
+*.deb
+*.tar
+*.tar.gz
+*.img
+*.raw
+*.qcow2
+*.part
+*.log
+hardware-report*
+__pycache__/
+
