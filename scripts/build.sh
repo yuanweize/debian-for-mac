@@ -54,6 +54,7 @@ trap cleanup EXIT
 cd "$work"
 lb config --mode debian --distribution trixie --architectures amd64 \
   --binary-images iso-hybrid --bootloaders grub-efi --uefi-secure-boot "$secure" \
+  --debootstrap-options "--include=ca-certificates" \
   --archive-areas "main contrib non-free-firmware" --debian-installer none \
   --linux-packages "$stub" --linux-flavours "$flavour" \
   --bootappend-live "$args" --iso-volume "Debian for Mac" --checksums sha256

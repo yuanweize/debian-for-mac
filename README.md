@@ -1,50 +1,77 @@
+<div align="center">
+
 # Debian for Mac
 
-**Native Debian. Apple hardware. One build command.**
+**Native Debian on Intel Mac hardware.**
 
-An independent open-source build kit using Debian Live and upstream T2 Linux packages. Not an official Debian, Apple, T2 Linux or Asahi project.
+A community build kit for Debian 13 Live, upstream T2 drivers and a familiar desktop.
 
-> **Status: experimental source builder.** No ISO or Mac model is certified yet. Never erase macOS based on an untested image.
+[![Checks](https://github.com/yuanweize/debian-for-mac/actions/workflows/check.yml/badge.svg)](https://github.com/yuanweize/debian-for-mac/actions/workflows/check.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Installation](docs/install.md) · [Hardware compatibility](docs/hardware.md) · [Builds](https://github.com/yuanweize/debian-for-mac/actions) · [Report an issue](https://github.com/yuanweize/debian-for-mac/issues)
+
+</div>
+
+## Why Debian for Mac?
+
+Keep the Debian ecosystem, package management and desktop of your choice while making Apple-specific hardware less of an installation obstacle. The project combines Debian Live with upstream T2 Linux packages; it does not fork Debian or the Linux kernel.
 
 | Target | Architecture | Status |
 | --- | --- | --- |
-| Intel T2 | amd64 | Experimental build recipe |
-| Intel pre-T2 | amd64 | Experimental build recipe |
-| Apple Silicon | arm64 | Research; separate Asahi boot integration |
+| Intel Macs with T2 | amd64 | Build recipe; installed-system validation on MacBookAir8,2 |
+| Intel Macs without T2 | amd64 | Build recipe; physical validation pending |
+| Apple Silicon | arm64 | [Separate research track](docs/apple-silicon.md), not supported by these images |
 
-## Quick start
+> **Current readiness:** Debian 13.8 installed from official media with the T2 LTS kernel has booted successfully on a 2019 MacBook Air. The custom ISO is still a build candidate and has not passed physical installation testing. Preserve macOS and a recovery path until your own hardware is validated.
 
-Use a disposable Debian 13 amd64 VM with at least 25 GiB free disk space.
+## Get started
 
-```sh
+### Install Debian on a Mac
+
+Start with the [installation guide](docs/install.md). For T2 machines, prepare your own wireless firmware and an Ethernet adapter before touching partitions. Use the existing official Debian Live image if you need a tested base distribution today; apply the upstream T2 installation steps afterward.
+
+### Build a live image
+
+On a disposable Debian 13 amd64 VM with at least 25 GiB free:
+
+```bash
 git clone https://github.com/yuanweize/debian-for-mac.git
 cd debian-for-mac
-./scripts/build.sh --help
-sudo apt install live-build debootstrap xorriso squashfs-tools grub-efi-amd64-bin curl gnupg python3 dosfstools mtools
+sudo apt update
+sudo apt install live-build debootstrap xorriso squashfs-tools grub-efi-amd64-bin curl gnupg python3 dosfstools mtools ca-certificates
 sudo ./scripts/build.sh t2 kde lts
 ```
 
-Choose `t2` or `intel`, `kde`, `gnome`, `xfce` or `minimal`, and `lts` or `mainline` for T2. Use `--plan` to preview a selection without root. Minimal is a live/rescue profile, not a graphical installer.
+| Target | Desktop | Kernel |
+| --- | --- | --- |
+| `t2` | `kde`, `gnome`, `xfce`, `minimal` | `lts` (recommended), `mainline` |
+| `intel` | `kde`, `gnome`, `xfce`, `minimal` | Debian stock kernel |
 
-Outputs: ISO, SHA256 and package manifest. Builds use current signed repositories and are not yet bit-for-bit reproducible. T2 kernels are precompiled by upstream, not locally forked or compiled.
+Use `./scripts/build.sh --plan t2 kde lts` to preview without root. Minimal is a live/rescue environment, not a graphical installer.
 
-## Downloads
+Outputs include an ISO, SHA256 checksum and package manifest. Builds use signed upstream repositories; exact bit-for-bit reproducibility is not yet guaranteed. CI candidates are available through [Actions](https://github.com/yuanweize/debian-for-mac/actions) when a build succeeds. [Releases](https://github.com/yuanweize/debian-for-mac/releases) are reserved for validated images.
 
-Prebuilt images will be published in [Releases](https://github.com/yuanweize/debian-for-mac/releases) only after build, UEFI boot, installation and physical Mac testing. GitHub limits individual release assets to less than 2 GiB. Our release helper splits and verifies larger images.
+## Hardware: what actually works?
 
-```sh
-python3 scripts/release.py join PATH_TO_MANIFEST.json
-```
+The [hardware matrix](docs/hardware.md) distinguishes detected devices, functional tests, and untested features. On the MacBookAir8,2, the installed T2 LTS kernel has demonstrated:
 
-Download the manifest and all its parts first. Write the verified ISO with Rufus DD mode or Etcher. See [installation](docs/install.md) and [hardware support](docs/hardware.md).
+- Native NVMe boot, working Ethernet and Wi-Fi scanning.
+- Internal keyboard and multi-touch trackpad detection.
+- Intel graphics and VA-API acceleration.
+- T2 audio and FaceTime camera enumeration.
+- Dynamic fan control and Apple SMC charge-limit control.
+
+Wi-Fi association, real audio playback, camera capture, sleep/resume and Touch ID still require separate validation. A detected device is not a guarantee of functionality.
 
 ## Firmware and updates
 
-Apple firmware extracted from a user's Mac is private input, never a public release asset. Use the upstream extraction guide before erasing macOS. Debian and T2 updates remain upstream-managed via APT; no new distro or kernel fork. T2 support is third-party and not guaranteed by Debian's security team.
+Use only firmware extracted from your own Mac; it is not redistributed in public images. The [T2 Wi-Fi and Bluetooth guide](https://wiki.t2linux.org/guides/wifi-bluetooth/) explains extraction. T2 packages remain upstream-maintained and are not covered by Debian's kernel security guarantees. A stock Debian fallback kernel is recommended.
 
-## Contributing
+## Project
 
-See [CONTRIBUTING](CONTRIBUTING.md), [security](SECURITY.md), and [Apple Silicon roadmap](docs/apple-silicon.md). Build scripts are MIT-licensed. Bundled components retain their own licenses. Binary redistribution requires corresponding-source and license compliance review.
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Apple Silicon roadmap](docs/apple-silicon.md)
 
-Upstream: [Debian Live](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html) · [T2 Linux](https://wiki.t2linux.org/) · [T2 kernels](https://github.com/t2linux/T2-Debian-and-Ubuntu-Kernel) · [T2 APT repository](https://github.com/AdityaGarg8/t2-ubuntu-repo) · [Debian Bananas](https://wiki.debian.org/Teams/Bananas) · [Asahi Linux](https://asahilinux.org/).
+Build scripts are MIT-licensed. Bundled components retain their original licenses; binary distribution requires license and corresponding-source compliance review.
 
+Independent community project, not affiliated with Apple, Debian, T2 Linux or Asahi. Built on [Debian Live](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html), [T2 Linux](https://wiki.t2linux.org/) and [upstream T2 packages](https://github.com/AdityaGarg8/t2-ubuntu-repo).

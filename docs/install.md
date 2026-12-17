@@ -10,3 +10,5 @@
 
 Do not erase macOS if the live environment or the installer is unverified. On an ordinary Debian ISO, follow the [T2 Debian install guide](https://wiki.t2linux.org/distributions/debian/installation/).
 
+
+See [post-installation and hardware verification](postinstall.md) for diagnostic commands, battery limits and known limitations.
